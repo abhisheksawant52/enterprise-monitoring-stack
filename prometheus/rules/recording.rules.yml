@@ -1,0 +1,14 @@
+groups:
+  - name: recording.rules
+    rules:
+      - record: instance:node_cpu_utilization:ratio
+        expr: 1 - avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m]))
+
+      - record: instance:node_memory_utilization:ratio
+        expr: 1 - (node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes)
+
+      - record: service:http_request_error_rate:ratio5m
+        expr: |
+          sum by (service) (rate(http_requests_total{code=~"5.."}[5m]))
+          /
+          sum by (service) (rate(http_requests_total[5m]))
